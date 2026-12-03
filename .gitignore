@@ -22,3 +22,6 @@ frontend/node_modules/
 research_notes/
 reports/
 .vscode/
+
+# database dumps
+backups/

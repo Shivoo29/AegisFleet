@@ -6,7 +6,7 @@ services:
     region: singapore
     dockerfilePath: Dockerfile
     envVars:
-      - key: DATABASE_URL  # Neon Postgres (Singapore, direct connection); Render's free DB expires after 30 days
+      - key: DATABASE_URL  # Neon Postgres (Singapore); see MIGRATE_TO_NEON.md. Render's free DB expires after 30 days
         sync: false
       - key: PAYPAL_MODE
         value: sandbox
@@ -42,4 +42,3 @@ services:
         value: "true"
     healthCheckPath: /healthz
     autoDeploy: true
-
