@@ -1,6 +1,7 @@
 """Settings (M1). Frozen contract — change only via PR approved by SKJ."""
 from functools import lru_cache
 from typing import Literal
+from urllib.parse import parse_qs, urlencode, urlsplit, urlunsplit
 
 from pydantic import field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -39,6 +40,21 @@ class Settings(BaseSettings):
     def _parse_agents(cls, v):
         if isinstance(v, str):
             return [a.strip() for a in v.split(",") if a.strip()]
+        return v
+
+    @field_validator("database_url")
+    @classmethod
+    def _neon_url(cls, v: str) -> str:
+        """Accept Render-style URLs and require TLS for any remote Postgres (Neon)."""
+        if v.startswith("postgres://"):
+            v = "postgresql://" + v.removeprefix("postgres://")
+        parts = urlsplit(v)
+        if (parts.hostname or "") in ("", "localhost", "127.0.0.1", "::1", "db"):
+            return v
+        query = parse_qs(parts.query)
+        if "sslmode" not in query:
+            query["sslmode"] = ["require"]
+            v = urlunsplit(parts._replace(query=urlencode(query, doseq=True)))
         return v
 
     @property
